@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Toastbunnie（兔司）制作的简体中文汉化补丁与游戏 Mod 下载页。" />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <title>兔司工坊</title>
+    <style>
+      :root {
+        /* the user's five colours, quieted: same roles, lower saturation, softer contrasts */
+        --bg: #e7dede;          /* Halo, pulled toward neutral grey-pink */
+        --card: #e6c9d3;        /* Washed Pink, lightened so large areas rest easier */
+        --card-soft: #ecd9df;   /* Washed Pink, lightened for layering */
+        --accent: #c893a8;      /* Pink Topaz, one notch less saturated */
+        --accent-hover: #d2a6b7; /* Pink Topaz, lightened for hover */
+        --grape: #584d7d;       /* Grape Juice, desaturated */
+        --ink: #352f49;         /* Witching Hour, desaturated so it stops fighting the pink */
+        --ink-soft: rgba(53, 47, 73, 0.8);
+        --ink-faint: rgba(53, 47, 73, 0.76);
+        /* hairlines, the sticker's ring and every shadow also live here as tokens,
+           so no colour value appears anywhere outside this block */
+        --line: rgba(88, 77, 125, 0.28);
+        --line-soft: rgba(88, 77, 125, 0.22);
+        --ring: rgba(255, 255, 255, 0.55);
+        --shadow-card: 0 2px 10px rgba(53, 47, 73, 0.07);
+        --shadow-card-hover: 0 10px 24px rgba(88, 77, 125, 0.15);
+        --shadow-ver: 0 2px 6px rgba(53, 47, 73, 0.18);
+        --shadow-btn: 0 3px 10px rgba(53, 47, 73, 0.16);
+        --shadow-btn-hover: 0 6px 16px rgba(88, 77, 125, 0.2);
+        /* one spacing scale — every margin and padding below takes a step from it */
+        --s1: 4px;
+        --s2: 8px;
+        --s3: 12px;
+        --s4: 16px;
+        --s5: 24px;
+        --s6: 32px;
+        --s7: 48px;
+        --s8: 64px;
+        /* one type scale */
+        --t-display: clamp(40px, 9vw, 54px);
+        --t-title: 26px;
+        --t-body: 17px;
+        --t-small: 14px;
+        /* Songti serif stack: Noto Serif SC via Google Fonts, with native Songti fallbacks */
+        --font-wenkai: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+        --radius: 16px;
+        --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-soft: cubic-bezier(0.33, 1, 0.45, 1);
+      }
+      * { box-sizing: border-box; }
+      html { color-scheme: light; overflow-x: clip; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-wenkai);
+        font-size: var(--t-body);
+        line-height: 1.8;
+        letter-spacing: 0.01em;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      ::selection { background: var(--accent); color: var(--ink); }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px dashed var(--grape);
+        outline-offset: 3px;
+        border-radius: 2px;
+        transition: none;
+      }
+
+      /* ---------- drifting sakura petals (pure CSS) ---------- */
+      .petals {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .petals span {
+        position: absolute;
+        top: -6vh;
+        display: block;
+        background: var(--accent);
+        border-radius: 80% 2px 80% 2px;
+        opacity: 0;
+        animation-name: fall;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        will-change: transform;
+      }
+      .petals span:nth-child(1) { left: 8%;  width: 12px; height: 10px; animation-duration: 38s; animation-delay: -6s; }
+      .petals span:nth-child(2) { left: 27%; width: 9px;  height: 8px;  animation-duration: 46s; animation-delay: -21s; background: var(--card); }
+      .petals span:nth-child(3) { left: 52%; width: 11px; height: 9px;  animation-duration: 41s; animation-delay: -14s; }
+      .petals span:nth-child(4) { left: 71%; width: 8px;  height: 7px;  animation-duration: 49s; animation-delay: -30s; background: var(--card); }
+      .petals span:nth-child(5) { left: 88%; width: 12px; height: 10px; animation-duration: 43s; animation-delay: -11s; }
+      @keyframes fall {
+        0%   { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 0; }
+        7%   { opacity: 0.32; }
+        25%  { transform: translate3d(2.6vw, 26vh, 0) rotate(130deg); }
+        50%  { transform: translate3d(-2vw, 54vh, 0) rotate(225deg); }
+        75%  { transform: translate3d(2.2vw, 80vh, 0) rotate(315deg); }
+        93%  { opacity: 0.28; }
+        100% { transform: translate3d(0, 108vh, 0) rotate(370deg); opacity: 0; }
+      }
+
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 740px;
+        margin: 0 auto;
+        padding: var(--s8) var(--s5) var(--s7);
+      }
+
+      /* ---------- header ---------- */
+      header { margin-bottom: var(--s6); animation: rise-in 0.7s var(--ease-out) both; }
+      @keyframes rise-in {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      h1 {
+        font-family: var(--font-wenkai);
+        font-size: var(--t-display);
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: 0.04em;
+        margin: 0 0 var(--s1);
+        display: flex;
+        align-items: flex-start;
+        gap: var(--s3);
+        overflow-wrap: break-word;
+        min-width: 0;
+      }
+      h1 .petal-mark {
+        flex: none;
+        margin-top: 14px;
+        transform: rotate(18deg);
+        animation: bob 6s ease-in-out infinite;
+      }
+      .petal-mark path { fill: var(--accent); stroke: var(--grape); }
+      @keyframes bob {
+        0%, 100% { transform: rotate(18deg) translateY(0); }
+        50%      { transform: rotate(24deg) translateY(-2px); }
+      }
+      .squiggle { display: block; margin: 0 0 var(--s4) 2px; }
+      .squiggle path {
+        stroke: var(--grape);
+        opacity: 0;
+        animation: draw 1s var(--ease-out) 0.3s forwards;
+      }
+      @keyframes draw {
+        from { opacity: 0; transform: translateY(2px); }
+        to   { opacity: 0.65; transform: translateY(0); }
+      }
+      .byline {
+        color: var(--ink-soft);
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 var(--s5);
+      }
+      .byline .u-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+
+      /* animated underline links */
+      .u-link {
+        position: relative;
+        color: var(--grape);
+        text-decoration: none;
+        padding-bottom: 2px;
+      }
+      .u-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 1.5px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.38s var(--ease-soft);
+      }
+      .u-link:hover { color: var(--ink); }
+      .u-link:hover::after { transform: scaleX(1); }
+
+      /* ---------- project cards ---------- */
+      main { display: flex; flex-direction: column; gap: var(--s5); }
+      .group { display: flex; flex-direction: column; gap: var(--s5); }
+      .group + .group { margin-top: var(--s4); }
+      .group-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--grape);
+        letter-spacing: normal;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--s3);
+      }
+      .group-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+      .project {
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: var(--s6);
+        box-shadow: var(--shadow-card);
+        transition: transform 0.32s var(--ease-out);
+      }
+      .project:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-card-hover);
+      }
+      .project.in {
+        animation: rise-in 0.65s var(--ease-out) backwards;
+        animation-delay: var(--d, 0s);
+      }
+      .project h3 {
+        font-family: var(--font-wenkai);
+        font-size: var(--t-title);
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        line-height: 1.45;
+        margin: 0 0 var(--s2);
+        display: flex;
+        align-items: center;
+        gap: var(--s3);
+        overflow-wrap: break-word;
+        min-width: 0;
+      }
+      .project h3::before {
+        content: "";
+        flex: none;
+        width: 9px;
+        height: 8px;
+        background: var(--grape);
+        opacity: 0.75;
+        border-radius: 80% 2px 80% 2px;
+        transform: rotate(24deg);
+      }
+      .project h3 .zh { font-size: 22px; }
+      .meta {
+        color: var(--grape);
+        font-size: var(--t-small);
+        font-weight: 600;
+        margin: 0 0 var(--s4);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--s2);
+      }
+      .ver {
+        display: inline-block;
+        background: var(--accent);
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 13px;
+        line-height: 1.5;
+        font-variant-numeric: tabular-nums;
+        padding: 1px 11px 2px;
+        border-radius: 999px;
+        border: 2px solid var(--ring);
+        box-shadow: var(--shadow-ver);
+        transform: rotate(-2deg);
+      }
+      .desc {
+        color: var(--ink-soft);
+        margin: 0 0 var(--s5);
+        max-width: 62ch;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--s3) var(--s5);
+      }
+      .download {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--s2);
+        min-height: 44px;
+        padding: 10px var(--s5);
+        background: var(--accent);
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 16px;
+        text-decoration: none;
+        border-radius: 999px;
+        box-shadow: var(--shadow-btn);
+        transition: transform 0.25s var(--ease-out);
+      }
+      .download:hover {
+        transform: translateY(-2px);
+        background: var(--accent-hover);
+        box-shadow: var(--shadow-btn-hover);
+      }
+      .download:active { transform: scale(0.97); transition-duration: 0.12s; }
+      .download svg { flex: none; }
+      .repo {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: var(--s2) 2px;
+        font-size: 16px;
+      }
+
+      footer {
+        margin-top: var(--s7);
+        padding-top: var(--s5);
+        border-top: 1px solid var(--line-soft);
+        color: var(--ink-faint);
+        font-size: var(--t-small);
+        font-weight: 600;
+        line-height: 1.7;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--s2) var(--s5);
+      }
+      footer p { margin: 0; }
+      footer .u-link {
+        color: var(--grape);
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 6px 2px;
+        white-space: nowrap;
+      }
+
+      /* ---------- small screens: calmer motion ---------- */
+      @media (max-width: 560px) {
+        .wrap { padding: var(--s7) var(--s4) var(--s6); }
+        h1 .petal-mark { margin-top: 12px; }
+        .project { padding: var(--s5); }
+        .project h3 { font-size: 23px; }
+        .project h3 .zh { font-size: 20px; }
+        .project:hover { transform: none; }
+        .actions { flex-direction: column; align-items: stretch; }
+        .download { justify-content: center; }
+        .repo { justify-content: center; }
+        footer { flex-direction: column; align-items: flex-start; gap: var(--s1); }
+        .petals span:nth-child(n+4) { display: none; }
+      }
+
+      /* ---------- reduced motion: everything rests ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        .petals { display: none; }
+        header { animation: none; }
+        h1 .petal-mark { animation: none; }
+        .squiggle path { animation: none; opacity: 0.65; transform: none; }
+        .project.in { animation: none; }
+        .project, .download, .u-link, .u-link::after { transition: none; }
+        .project:hover, .download:hover, .download:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="petals" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="wrap">
+      <header>
+        <h1>兔司工坊
+          <svg class="petal-mark" width="23" height="21" viewBox="0 0 20 18" aria-hidden="true"><path d="M19 1C10 0 2 5 1 13c-.6 4 3 5 6 4C15 15 19 8 19 1Z" stroke-width="1.1"/></svg>
+        </h1>
+        <svg class="squiggle" width="264" height="10" viewBox="0 0 196 9" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5.5C22 2 38 8.5 58 5.5S96 2 116 5.5 156 8.5 194 4.5" fill="none" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/></svg>
+        <p class="byline"><span>Toastbunnie（兔司）制作</span><a class="u-link" href="https://github.com/toastbunnie" target="_blank" rel="noopener">GitHub 主页</a></p>
+      </header>
+
+      <main>
+        <section class="group" aria-labelledby="group-patches">
+          <h2 class="group-title" id="group-patches">汉化补丁</h2>
+
+        <section class="project">
+          <h3>Ablahshikar <span class="zh">（阿布拉之猎）</span></h3>
+          <p class="meta"><span>简体中文汉化补丁</span><span>当前版本</span><span class="ver">1.5</span></p>
+          <p class="desc">回合制打捞生存 CRPG，全部可译文本已译完（译文表 6,980 条），适用 Steam 版 0.86.0（Windows）。</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/toastbunnie/Ablahshikar-SimplifiedChineseLocalization/releases/download/1.5/Ablahshikar-ZH-Patch.zip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+              <span class="label">下载补丁</span>
+            </a>
+            <a class="repo u-link" href="https://github.com/toastbunnie/Ablahshikar-SimplifiedChineseLocalization" target="_blank" rel="noopener">GitHub 仓库</a>
+          </div>
+        </section>
+
+        <section class="project">
+          <h3>Mobile Murder Mystery</h3>
+          <p class="meta"><span>简体中文汉化补丁</span><span>当前版本</span><span class="ver">v1.1</span></p>
+          <p class="desc">Steam 免费视觉小说，全文本简体中文翻译。</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/toastbunnie/MobileMurderMystery-SimplifiedChineseLocalization/releases/download/v1.1/MobileMurderMystery-SimplifiedChinese-Patch-v1.1.zip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+              <span class="label">下载补丁</span>
+            </a>
+            <a class="repo u-link" href="https://github.com/toastbunnie/MobileMurderMystery-SimplifiedChineseLocalization" target="_blank" rel="noopener">GitHub 仓库</a>
+          </div>
+        </section>
+
+        <section class="project">
+          <h3>Vice Signalling</h3>
+          <p class="meta"><span>简体中文汉化补丁</span><span>当前版本</span><span class="ver">3.0</span></p>
+          <p class="desc">支持 Steam 版与 itch.io 版，含 Steam Deck 安装方式。</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/toastbunnie/ViceSignalling-SimplifiedChineseLocalization/releases/download/3.0/ViceSignalling.zip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+              <span class="label">下载补丁</span>
+            </a>
+            <a class="repo u-link" href="https://github.com/toastbunnie/ViceSignalling-SimplifiedChineseLocalization" target="_blank" rel="noopener">GitHub 仓库</a>
+          </div>
+        </section>
+
+        </section>
+
+        <section class="group" aria-labelledby="group-mods">
+          <h2 class="group-title" id="group-mods">Mod</h2>
+
+        <section class="project">
+          <h3>DOL-NPCTracker</h3>
+          <p class="meta"><span>游戏 Mod</span><span>当前版本</span><span class="ver">v0.1.1</span></p>
+          <p class="desc">游戏 Degrees of Lewdity 的 NPC 追踪 Mod。</p>
+          <div class="actions">
+            <a class="download" href="https://github.com/toastbunnie/DOL-NPCTracker/releases/download/v0.1.1/NPCTracker-fixed.mod.zip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+              <span class="label">下载 Mod</span>
+            </a>
+            <a class="repo u-link" href="https://github.com/toastbunnie/DOL-NPCTracker" target="_blank" rel="noopener">GitHub 仓库</a>
+          </div>
+        </section>
+        </section>
+      </main>
+
+      <footer>
+        <p>本站补丁与 Mod 均为非官方同人作品，免费发布；游戏版权归原作者。</p>
+        <a class="u-link" href="https://github.com/toastbunnie" target="_blank" rel="noopener">github.com/toastbunnie</a>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        var cards = document.querySelectorAll('.project');
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || !('IntersectionObserver' in window)) {
+          for (var i = 0; i < cards.length; i++) cards[i].classList.add('in');
+          return;
+        }
+        cards.forEach(function (card, i) {
+          card.style.setProperty('--d', (i % 4) * 0.06 + 's');
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px 10% 0px' });
+        cards.forEach(function (card) { io.observe(card); });
+      })();
+    </script>
+  </body>
+</html>
